@@ -77,8 +77,8 @@ On the phone, on the same Wi-Fi, open `http://<robot>:8090`. In Safari, Share �
 
 ### As a Choregraphe application
 
-**Ready-made project:** `choregraphe/RLWalk Web Phone Controller.crg` (the same project unpacked, for reading or opening
-the `.pml` directly: `choregraphe/RLWalk Web Phone Controller/`). In Choregraphe: *File → Import / Open project*, connect to the robot,
+**Ready-made project:** `choregraphe/RLWalk Web Phone Controller/`. In Choregraphe: *File → Open project*, choose
+`RLWalk Web Phone Controller.pml`, connect to the robot,
 then press *Play* (or install it on the robot as an application and start it from the robot's web page or with the head buttons).
 While the behaviour runs, the robot serves the phone page `http://<robot>:8090`. The project starts two boxes together:
 

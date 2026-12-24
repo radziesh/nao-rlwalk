@@ -86,7 +86,7 @@ function drag(el,cb){
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);
 }
 // snapping: near the vertical centre line = exactly straight (no turn), near the horizontal one = turn in place; the knob shows it
-const SNAP=0.2, snap=x=>Math.abs(x)<SNAP?0:x;
+const SNAP=0.1, snap=x=>Math.abs(x)<SNAP?0:x;
 drag($("pad"),p=>{if(p)p=[snap(p[0]),snap(p[1])];pad=p?[p[0],-p[1]]:null;const k=$("knob");k.style.left=(50+(p?p[0]:0)*50)+"%";k.style.top=(50+(p?p[1]:0)*50)+"%"});
 drag($("turn"),p=>{turn=p?p[0]:null;$("tknob").style.left=(50+(p?p[0]:0)*50)+"%"});
 // hold buttons: only the pairs of a curve combine (W/S with Q/E), any other new button replaces the held one

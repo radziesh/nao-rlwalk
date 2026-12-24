@@ -72,7 +72,7 @@ python tests/test_wsadqe.py build/rlwalk/policy.dll
 nao/            training: MuJoCo model, environment (mujoco-warp), PPO, export to C, motor model and its identification
 robot/          runs on / for the robot: the C policy, module build, toolchain preparation, keyboard, phone page, measurements
 rlwalk/         the NAOqi C++ module RLWalk (state machine, safety, DCM I/O, logging) - the same core.cpp is used by the simulators
-choregraphe/    Choregraphe project: phone remote + Fall Manager off (.crg and unpacked)
+choregraphe/    Choregraphe project: phone remote + Fall Manager off
 client/         PC remote control (Windows): keyboard, on-screen pad + side bar + buttons (like the phone), game pad, Pelco-D
 webots/         world and robot generator, controllers, NAOqi 2.1.4 simulator bridge
 tests/          MuJoCo and Webots tests of the exact C/C++ code that runs on the robot
