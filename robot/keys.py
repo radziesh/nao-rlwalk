@@ -14,7 +14,7 @@
 A terminal sends no "key released" event, only repetitions of a held key, so the robot stops about 0.25 s
 after a key is released (0.7 s if it was only tapped). If the connection drops, no more packets arrive and
 the robot stops walking within 0.5 s and keeps its balance (it does not sit down: use X).
-Head touch or a fall = all motors limp, as always. Velocity goes over UDP 17005, like client/joystick.py.
+Head touch or a fall = all motors limp, as always. Velocity goes over UDP 17005, like the phone page.
 """
 from __future__ import print_function
 import math

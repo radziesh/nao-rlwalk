@@ -1,4 +1,4 @@
-// Velocity receiver for client/joystick.py (UDP 17005). Protocol described in webots/controllers/nao_rl/remote.py.
+// Velocity receiver for robot/keys.py and the phone page (UDP 17005). Protocol described in webots/controllers/nao_rl/remote.py.
 #ifndef RLWALK_REMOTE_H
 #define RLWALK_REMOTE_H
 #include <netinet/in.h>

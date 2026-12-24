@@ -5,10 +5,12 @@
 Velocity sources (the first active one in this order wins):
   1. keyboard  (window focused)  hold W/S = forward/back, A/D = sideways, Q/E = turn, two keys = curve;
                T = start, U = only stand up, X or space = STOP and sit down, 1-5 = speed 20-100 %
-  2. on-screen joystick           left mouse button: up/down + turn, right button: up/down + side step
-  3. game pad (XInput, e.g. Xbox) left stick = forward/back and sideways, right stick = turn;
+  2. on-screen buttons Q W E A S D (held with the mouse; W/S + Q/E combine into a curve, like on the phone page)
+  3. on-screen pad + bar          square pad: up/down = W/S, left/right = Q/E (snaps to exactly straight / turn in place
+                                  near the centre lines); bar below it = A/D side step; releasing = stand
+  4. game pad (XInput, e.g. Xbox) left stick = forward/back and sideways, right stick = turn;
                                   A = start, B = STOP and sit down, Y = only stand up
-  4. Pelco-D joystick (RS485 -> USB adapter): tilt = W/S, pan = Q/E, zoom = A/D (tele = A, wide = D);
+  5. Pelco-D joystick (RS485 -> USB adapter): tilt = W/S, pan = Q/E, zoom = A/D (tele = A, wide = D);
                                   preset 1 = start, 2 = STOP and sit down, 3 = only stand up
 The velocity is sent 20 times/s; the module stops walking 0.5 s after the last one, so a lost connection
 or a closed program makes the robot stand still in balance. Head touch or a fall = motors limp, as always.
@@ -22,6 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 SDK = HERE.parent / "webots/naoqi/sdk"
 LO, HI = (-0.12, -0.07, -0.6), (0.30, 0.07, 0.6)
 KEY_MIN = (0.04, 0.04, 0.16)
+DEAD, SNAP = 0.12, 0.1                                   # dead zone as on the phone page; pad snaps to the centre lines within 10 %
+CURVE = ("ws", "qe")                                     # on-screen buttons: only these pairs combine
 KEYMAP = {"w": (HI[0], 0, 0), "s": (LO[0], 0, 0), "a": (0, HI[1], 0), "d": (0, LO[1], 0), "q": (0, 0, HI[2]), "e": (0, 0, LO[2])}
 BG, PAD, FG, DIM, ACC, RED, OK = "#15181d", "#22272f", "#e8ebf0", "#8b94a3", "#4c9dff", "#e5484d", "#3dbf7a"
 clip = lambda v: [min(HI[i], max(LO[i], v[i])) for i in range(3)]
@@ -174,12 +178,17 @@ class Pelco:
 
 
 # ------------------------------------------------------------------ window
+dz = lambda x: 0.0 if abs(x) < DEAD else math.copysign((abs(x) - DEAD) / (1 - DEAD), x)
+snap = lambda x: 0.0 if abs(x) < SNAP else x
+
+
 class App:
-    C0, R, K = 150, 115, 30
+    """The same controls as the phone page (robot/phone.py): square pad = W/S + Q/E, bar = A/D, hold buttons, speed 20-100 %."""
+    S, BH, K = 250, 54, 26                                   # pad size, bar height, knob radius
 
     def __init__(self, root, host):
         self.root, self.link, self.pad, self.pelco = root, Link(), Pad(), Pelco()
-        self.keys, self.drag, self.stopped = set(), None, False
+        self.keys, self.held, self.pd, self.bar, self.stopped, self.speed = set(), [], None, None, False, 0.6
         root.title("NAO remote"); root.configure(bg=BG); root.resizable(False, False)
         top = tk.Frame(root, bg=BG); top.pack(fill="x", padx=14, pady=(12, 4))
         tk.Label(top, text="Robot", bg=BG, fg=DIM).pack(side="left")
@@ -189,26 +198,40 @@ class App:
         self.btn(top, "Connect (9559)", self.connect, "#39414d").pack(side="left")
         self.led = tk.Label(top, text="not connected", bg=BG, fg=RED, font=("Segoe UI", 10, "bold")); self.led.pack(side="right")
 
-        mid = tk.Frame(root, bg=BG); mid.pack(padx=14)
-        c = self.c = tk.Canvas(mid, width=2 * self.C0, height=2 * self.C0, bg=BG, highlightthickness=0, cursor="hand2"); c.pack(side="left")
-        C0, R = self.C0, self.R
-        c.create_rectangle(C0 - R, C0 - R, C0 + R, C0 + R, fill=PAD, outline="#39414d", width=2)      # square: both axes can be at full deflection at once
-        c.create_line(C0, C0 - R, C0, C0 + R, fill="#2d343e"); c.create_line(C0 - R, C0, C0 + R, C0, fill="#2d343e")
-        c.create_text(C0, 14, text="forward", fill=DIM); c.create_text(C0, 2 * C0 - 14, text="back", fill=DIM)
-        self.side = c.create_text(C0, C0 + R - 16, text="L: turn   R: side step", fill=DIM, font=("Segoe UI", 8))
-        self.knob = c.create_oval(0, 0, 0, 0, fill=ACC, outline=""); self.place(0, 0)
-        for b, strafe in ((1, False), (3, True)):
-            c.bind(f"<ButtonPress-{b}>", lambda e, s=strafe: self.on_drag(e, s)); c.bind(f"<B{b}-Motion>", lambda e, s=strafe: self.on_drag(e, s))
-            c.bind(f"<ButtonRelease-{b}>", lambda e: self.on_release())
+        row = tk.Frame(root, bg=BG); row.pack(fill="x", padx=14, pady=2)
+        self.btn(row, "START  (T)", lambda: self.cmd("start"), OK).pack(side="left", fill="x", expand=True, padx=(0, 3))
+        self.btn(row, "STAND UP  (U)", lambda: self.cmd("standUp"), "#39414d").pack(side="left", fill="x", expand=True, padx=3)
+        self.stopb = self.btn(row, "STOP + sit  (X / space)", self.stop, RED); self.stopb.pack(side="left", fill="x", expand=True, padx=(3, 0))
+        sp = tk.Frame(root, bg=BG); sp.pack(fill="x", padx=14, pady=(4, 2)); self.spb = []
+        for k in range(1, 6):
+            b = self.btn(sp, f"{20 * k}%  ({k})", lambda k=k: self.set_speed(k), "#39414d"); b.pack(side="left", fill="x", expand=True, padx=2); self.spb.append(b)
+        self.set_speed(3)
 
-        side = tk.Frame(mid, bg=BG); side.pack(side="left", fill="y", padx=(12, 0))
-        self.btn(side, "START  (T)", lambda: self.cmd("start"), OK).pack(fill="x", pady=2)
-        self.btn(side, "Only stand up  (U)", lambda: self.cmd("standUp"), "#39414d").pack(fill="x", pady=2)
-        self.stopb = self.btn(side, "STOP + sit  (X / space)", self.stop, RED); self.stopb.pack(fill="x", pady=2)
-        self.gain = tk.IntVar(value=60)
-        tk.Scale(side, from_=20, to=100, orient="horizontal", variable=self.gain, label="Max speed [%]  (1-5)", bg=BG, fg=FG, troughcolor=PAD,
-                 highlightthickness=0, length=190).pack(fill="x", pady=(8, 0))
-        pf = tk.LabelFrame(side, text="Pelco-D (RS485)", bg=BG, fg=DIM); pf.pack(fill="x", pady=(8, 0))
+        mid = tk.Frame(root, bg=BG); mid.pack(padx=14, pady=(6, 0))
+        left = tk.Frame(mid, bg=BG); left.pack(side="left")
+        S, K = self.S, self.K
+        c = self.c = tk.Canvas(left, width=S, height=S, bg=PAD, highlightthickness=1, highlightbackground="#39414d", cursor="hand2"); c.pack()
+        c.create_line(S / 2, 0, S / 2, S, fill="#2d343e"); c.create_line(0, S / 2, S, S / 2, fill="#2d343e")
+        for x, y, t, a in ((S / 2, 10, "forward", "n"), (S / 2, S - 10, "back", "s"), (8, S / 2, "turn left", "w"), (S - 8, S / 2, "turn right", "e")):
+            c.create_text(x, y, text=t, fill=DIM, anchor=a, font=("Segoe UI", 8))
+        self.knob = c.create_oval(0, 0, 0, 0, fill=ACC, outline="")
+        b = self.b = tk.Canvas(left, width=S, height=self.BH, bg=PAD, highlightthickness=1, highlightbackground="#39414d", cursor="hand2"); b.pack(pady=(8, 0))
+        b.create_line(S / 2, 0, S / 2, self.BH, fill="#2d343e")
+        b.create_text(8, self.BH / 2, text="step left", fill=DIM, anchor="w", font=("Segoe UI", 8))
+        b.create_text(S - 8, self.BH / 2, text="step right", fill=DIM, anchor="e", font=("Segoe UI", 8))
+        self.tknob = b.create_oval(0, 0, 0, 0, fill=ACC, outline="")
+        self.place_pad(0, 0); self.place_bar(0)
+        c.bind("<ButtonPress-1>", self.on_pad); c.bind("<B1-Motion>", self.on_pad); c.bind("<ButtonRelease-1>", lambda e: self.on_pad(None))
+        b.bind("<ButtonPress-1>", self.on_bar); b.bind("<B1-Motion>", self.on_bar); b.bind("<ButtonRelease-1>", lambda e: self.on_bar(None))
+
+        side = tk.Frame(mid, bg=BG); side.pack(side="left", fill="y", padx=(14, 0))
+        kf = tk.Frame(side, bg=BG); kf.pack(fill="x"); self.kb = {}
+        for i, k in enumerate("qweasd"):
+            l = tk.Label(kf, text=k.upper(), bg="#39414d", fg="white", font=("Segoe UI", 14, "bold"), width=4, height=2, cursor="hand2")
+            l.grid(row=i // 3, column=i % 3, padx=3, pady=3); self.kb[k] = l
+            l.bind("<ButtonPress-1>", lambda e, k=k: self.hold(k)); l.bind("<ButtonRelease-1>", lambda e, k=k: self.release(k))
+        tk.Label(side, text="W/S + Q/E = curve", bg=BG, fg=DIM, font=("Segoe UI", 8)).pack()
+        pf = tk.LabelFrame(side, text="Pelco-D (RS485)", bg=BG, fg=DIM); pf.pack(fill="x", pady=(10, 0))
         self.port, self.baud, self.addr = tk.StringVar(), tk.StringVar(value="2400"), tk.StringVar(value="0")
         self.ports = ttk.Combobox(pf, textvariable=self.port, width=9, postcommand=self.list_ports, state="readonly"); self.ports.grid(row=0, column=0, padx=3, pady=2)
         ttk.Combobox(pf, textvariable=self.baud, values=["2400", "4800", "9600", "19200"], width=6, state="readonly").grid(row=0, column=1, padx=3)
@@ -219,13 +242,13 @@ class App:
             if not isinstance(w, (tk.Label, tk.Button)): w.bind("<FocusIn>", lambda e: self.root.after(1, self.unfocus))
         self.list_ports()
 
-        self.vel = tk.Label(root, bg=BG, fg=FG, font=("Consolas", 11)); self.vel.pack(pady=(6, 0))
+        self.vel = tk.Label(root, bg=BG, fg=FG, font=("Consolas", 11)); self.vel.pack(pady=(8, 0))
         self.src = tk.Label(root, bg=BG, fg=DIM); self.src.pack()
-        self.st = tk.Label(root, bg=BG, fg=DIM, wraplength=470, justify="left", font=("Segoe UI", 8)); self.st.pack(padx=14, pady=(2, 10), fill="x")
+        self.st = tk.Label(root, bg=BG, fg=DIM, wraplength=520, justify="left", font=("Segoe UI", 8)); self.st.pack(padx=14, pady=(2, 10), fill="x")
         root.bind("<KeyPress>", self.key_down); root.bind("<KeyRelease>", self.key_up)
         root.bind_all("<<ComboboxSelected>>", lambda e: self.unfocus(), add="+")
         root.bind_all("<ButtonPress>", self.click, add="+")                      # a click outside the address field gives the keys back to driving
-        root.bind("<FocusOut>", lambda e: self.keys.clear())
+        root.bind("<FocusOut>", lambda e: self.release_all())
         root.protocol("WM_DELETE_WINDOW", self.close)
         if host: self.link.connect(host)
         self.tick()
@@ -254,12 +277,19 @@ class App:
         try: self.pelco.open(self.port.get(), int(self.baud.get()), int(self.addr.get()))
         except ValueError: self.pelco.err = "bad baud rate or address"
 
+    def set_speed(self, k):
+        self.speed = k / 5
+        for i, b in enumerate(self.spb): b.config(bg=ACC if i == k - 1 else "#39414d", activebackground=ACC if i == k - 1 else "#39414d")
+
     def cmd(self, m):
         if m in ("start", "standUp"): self.rearm()
         self.link.call(m)
 
+    def release_all(self):
+        self.keys.clear(); self.held = []; self.on_pad(None); self.on_bar(None); self.paint_keys()
+
     def stop(self):
-        self.stopped = True; self.keys.clear(); self.on_release(); self.pelco.v = None; self.link.vel = [0.0, 0.0, 0.0]; self.link.call("stop")
+        self.stopped = True; self.release_all(); self.pelco.v = None; self.link.vel = [0.0, 0.0, 0.0]; self.link.call("stop")
         self.stopb.config(text="STOPPED (T = start again)")
 
     def rearm(self):
@@ -269,25 +299,45 @@ class App:
         k = e.keysym.lower()
         if isinstance(e.widget, tk.Entry) and not isinstance(e.widget, tk.Spinbox) and str(e.widget.focus_get()) == str(e.widget): return      # typing the address
         if k in KEYMAP: self.keys.add(k)
-        elif k in "12345" and len(k) == 1: self.gain.set(20 * int(k))
+        elif k in "12345" and len(k) == 1: self.set_speed(int(k))
         elif k == "t": self.cmd("start")
         elif k == "u": self.cmd("standUp")
         elif k in ("x", "space"): self.stop()
 
     def key_up(self, e): self.keys.discard(e.keysym.lower())
 
-    def place(self, x, y):
-        C0, R, K = self.C0, self.R, self.K; self.c.coords(self.knob, C0 + x * R - K, C0 - y * R - K, C0 + x * R + K, C0 - y * R + K)
+    # on-screen buttons: only the pairs of a curve combine (W/S with Q/E), any other new button replaces the held one
+    def hold(self, k):
+        g = next((i for i, c in enumerate(CURVE) if k in c), -1)              # A/D belong to no curve: they always replace
+        pair = g >= 0 and len(self.held) == 1 and self.held[0] in CURVE[1 - g]
+        self.held = self.held + [k] if pair else [k]; self.paint_keys()
 
-    def on_drag(self, e, strafe):
-        x, y = min(1.0, max(-1.0, (e.x - self.C0) / self.R)), min(1.0, max(-1.0, (self.C0 - e.y) / self.R))
-        self.place(x, y); dz = lambda v: 0.0 if abs(v) < 0.1 else v
-        self.drag = axes(dz(y), -dz(x), 0.0) if strafe else axes(dz(y), 0.0, -dz(x))
+    def release(self, k): self.held = [h for h in self.held if h != k]; self.paint_keys()
 
-    def on_release(self): self.drag = None; self.place(0, 0)
+    def paint_keys(self):
+        for k, l in self.kb.items(): l.config(bg=ACC if k in self.held else "#39414d")
+
+    # pad (W/S + Q/E) and bar (A/D): snapping near the centre lines = exactly straight / turn in place, the knob shows it
+    def place_pad(self, x, y):
+        S, K = self.S, self.K; cx, cy = S / 2 * (1 + x), S / 2 * (1 - y)
+        self.c.coords(self.knob, cx - K, cy - K, cx + K, cy + K)
+
+    def place_bar(self, x):
+        S, K, H = self.S, self.K * 0.8, self.BH; cx = S / 2 * (1 + x)
+        self.b.coords(self.tknob, cx - K, H / 2 - K, cx + K, H / 2 + K)
+
+    def on_pad(self, e):
+        if e is None: self.pd = None; self.place_pad(0, 0); return
+        cl = lambda v: min(1.0, max(-1.0, v))
+        x, y = snap(cl(e.x / self.S * 2 - 1)), snap(cl(1 - e.y / self.S * 2))
+        self.pd = (x, y); self.place_pad(x, y)
+
+    def on_bar(self, e):
+        if e is None: self.bar = None; self.place_bar(0); return
+        x = min(1.0, max(-1.0, e.x / self.S * 2 - 1)); self.bar = x; self.place_bar(x)
 
     def tick(self):
-        g = self.gain.get() / 100
+        g = self.speed
         pv, new = self.pad.read()
         if new & Pad.A: self.cmd("start")
         if new & Pad.Y: self.cmd("standUp")
@@ -295,18 +345,23 @@ class App:
         while self.pelco.events:
             n = self.pelco.events.pop(0)
             {1: lambda: self.cmd("start"), 2: self.stop, 3: lambda: self.cmd("standUp")}.get(n, lambda: None)()
-        v, src = [0.0, 0.0, 0.0], "-"
-        if self.keys: v, src = clip([sum(KEYMAP[k][i] for k in self.keys) for i in range(3)]), "keyboard " + "".join(sorted(self.keys)).upper()
-        elif self.drag: v, src = self.drag, "screen joystick"
-        elif pv: v, src = pv, self.pad.name
-        elif self.pelco.v: v, src = self.pelco.v, "Pelco-D"
-        v = [0.0, 0.0, 0.0] if self.stopped else [x * g for x in v]
-        if src.startswith("keyboard"):              # the robot walks only if |vx|+|vy|+0.25|wz| >= 0.03: a held key gives at least KEY_MIN
+        v, src, keys = [0.0, 0.0, 0.0], "-", None
+        if self.keys: keys, src = self.keys, "keyboard " + "".join(sorted(self.keys)).upper()
+        elif self.held: keys, src = self.held, "buttons " + "".join(self.held).upper()
+        elif self.pd or self.bar is not None:
+            f, t = (dz(self.pd[1]), dz(self.pd[0])) if self.pd else (0.0, 0.0)
+            s = dz(self.bar) if self.bar is not None else 0.0
+            v, src = [x * g for x in axes(f, -s, -t)], "pad" + (" + bar" if self.bar is not None else "") if self.pd else "bar"
+        elif pv: v, src = [x * g for x in pv], self.pad.name
+        elif self.pelco.v: v, src = [x * g for x in self.pelco.v], "Pelco-D"
+        if keys:                                    # the robot walks only if |vx|+|vy|+0.25|wz| >= 0.03: a held key gives at least KEY_MIN
+            v = clip([sum(KEYMAP[k][i] for k in keys) * g for i in range(3)])
             v = [0.0 if x == 0 else (x if abs(x) >= KEY_MIN[i] else math.copysign(KEY_MIN[i], x)) for i, x in enumerate(v)]
+        if self.stopped: v = [0.0, 0.0, 0.0]
         self.link.vel = v
         ok = self.link.ok; s = self.link.state.split("|")[0].strip()
         self.led.config(text=(s or "connected") if ok else "not connected", fg=OK if ok and ("running" in s or "ready" in s or not s) else (RED if not ok or "LIMP" in s or "ERROR" in s else ACC))
-        self.vel.config(text="forward %+.2f m/s   side %+.2f m/s   turn %+.2f rad/s" % tuple(x + 0.0 for x in v))
+        self.vel.config(text="vx %+.2f m/s   vy %+.2f m/s   wz %+.2f rad/s   %s" % (*(x + 0.0 for x in v), "STOPPED" if self.stopped else "%d%%" % round(g * 100)))
         self.src.config(text=f"source: {src}   |   {self.pad.name}   |   Pelco-D: {self.pelco.err or 'closed'}, frames {self.pelco.n}")
         self.st.config(text=self.link.msg + ("\n" + self.link.state[:300] if self.link.state else ""))
         self.root.after(50, self.tick)

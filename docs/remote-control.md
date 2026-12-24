@@ -39,24 +39,19 @@ python client/nao_remote.py <robot address>  :: 127.0.0.1 = a *_naoqi Webots wor
 It connects through NAOqi (port 9559) and sends `RLWalk.setVelocity` 20 times per second. Velocity sources, where the first active one wins:
 
 1. **Keyboard** (window focused): the keys above.
-2. **On-screen joystick**: a square pad, so that both axes can be at full deflection at once. Left mouse button: up/down plus turn. Right button:
-   up/down plus side step.
-3. **Game pad** (XInput, for example Xbox): left stick = forward/back and sideways, right stick = turn; A = start,
+2. **On-screen buttons Q W E A S D**, held with the mouse. As on the phone page, W/S plus Q/E combine into a curve, and any other new
+   button replaces the held one.
+3. **On-screen pad and bar**, the same as on the phone page. The square pad gives W/S (up/down) and Q/E (left/right), so both can be at full
+   deflection at once. Near the centre lines it snaps to exactly straight or to turning in place, and the knob shows the snapped position. The bar
+   below it is A/D, the side step. Releasing the mouse button means stand still.
+4. **Game pad** (XInput, for example Xbox): left stick = forward/back and sideways, right stick = turn; A = start,
    B = stop and sit down, Y = only stand up.
-4. **Pelco-D joystick** over an RS485-to-USB adapter (`pyserial`): tilt = W/S, pan = Q/E, zoom tele/wide = A/D;
+5. **Pelco-D joystick** over an RS485-to-USB adapter (`pyserial`): tilt = W/S, pan = Q/E, zoom tele/wide = A/D;
    preset 1 = start, 2 = stop and sit down, 3 = only stand up. A move is kept until the joystick sends its stop frame.
 
-## 3. Simple PC joystick over UDP (`client/joystick.py`)
+## 3. UDP protocol (port 17005)
 
-```bat
-python client/joystick.py <robot address>
-```
-
-This is a Tk window with no extra packages, talking directly to the module over **UDP 17005**. Left mouse button: forward/back plus turn.
-Right button: forward/back plus side step. STAND UP / STOP buttons. Space or Esc = stop. It also works with the Webots worlds without
-NAOqi (address 127.0.0.1).
-
-UDP protocol, if you want to write your own client:
+The keyboard on the robot and the phone page talk to the module directly over **UDP 17005**. If you want to write your own client:
 
 ```
 PC  -> robot:  "NRL1 <seq> <vx> <vy> <wz> <cmd>"            about 20 times/s; cmd: 0 = walk, 1 = stop and sit, 2 = stand up

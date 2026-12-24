@@ -51,7 +51,7 @@ Every world except `resonance` uses the most realistic robot model. The robot is
 | J / K, I / M, C | shift the centre of mass 0.5 cm left/right, forward/back, back to the middle (a robot heavier on one side) |
 
 In the `*_naoqi` worlds, wait for "NAOqi ready" in the console (about 20 s), then press **T** to stand up and start, and **X** to stop.
-Run only one NAOqi world at a time, because they share ports. `client/joystick.py 127.0.0.1` also works with all the worlds.
+Run only one NAOqi world at a time, because they share ports. In the NAOqi worlds you can also drive with `client/nao_remote.py 127.0.0.1`.
 
 Controller arguments are set in the world file (`controllerArgs`). `--delay MS` (NAOqi worlds, default 15) is the extra motor
 delay, so the command-to-ankle delay in the module log matches the robot's 55–65 ms. `--com dx,dy` sets a centre-of-mass shift in metres.

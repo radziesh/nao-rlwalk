@@ -4,7 +4,6 @@ Keys (after clicking the 3D view): hold W/S = forward/back, A/D = sideways, Q/E 
 P / O = 1.5 / 3 Ns push from a random side, arrows = 3 Ns push from a chosen side (up = from behind, down = from the front, left / right = from that side),
 Shift + arrow = 4.5 Ns, Ctrl + arrow = 1.5 Ns, L = 5 N hand pressure for 1 s, H = head touch (motors limp), R = restart.
 Centre of mass shift (a robot heavier on one side): J / K = 0.5 cm to the left / right, I / M = 0.5 cm forward / back, C = back to the middle.
-Joystick: python client/joystick.py 127.0.0.1
 Arguments (controllerArgs): --drive full|resonance|shaky, --com dx,dy [m] (centre of mass shift), --test result.json (WSADQE scenario), --step result.json (ankle step)."""
 import ctypes as ct, json, math, pathlib, random, shutil, sys, tempfile
 

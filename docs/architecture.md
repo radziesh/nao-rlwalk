@@ -3,7 +3,7 @@
 ```
  PC / phone / terminal                      NAO V5 (NAOqi 2.1.4, Atom Z530)
  ─────────────────────                      ─────────────────────────────────────────────────────────────────
- keys.py, joystick.py ──UDP 17005──┐        RLWalk module (librlwalk.so, loaded by NAOqi at boot)
+ keys.py ───────────────UDP 17005──┐        RLWalk module (librlwalk.so, loaded by NAOqi at boot)
  phone page (phone.py) ─UDP 17005──┼──────▶  ├─ remote.cpp     velocity receiver, 0.5 s watchdog
  nao_remote.py ─NAOqi 9559 (setVelocity)─▶   ├─ rlwalk.cpp     NAOqi glue: DCM callback, ALMotion stand-up/sit, Fall Manager, log
  Choregraphe / qicli ─NAOqi 9559───────▶     ├─ core.cpp       state machine, safety, calibration, trims, heading hold   ┐ same code in
