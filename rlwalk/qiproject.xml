@@ -1,0 +1,5 @@
+<project version="3">
+  <qibuild name="rlwalk">
+    <depends buildtime="true" runtime="true" names="libnaoqi" />
+  </qibuild>
+</project>

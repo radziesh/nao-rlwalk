@@ -1,0 +1,6 @@
+LIBRARY nao_policy32
+EXPORTS
+ nao_reset
+ nao_step
+ nao_fallen
+ nao_default_pose

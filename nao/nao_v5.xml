@@ -1,0 +1,285 @@
+<mujoco model="nao_v5">
+  <compiler angle="radian" meshdir="../assets" autolimits="true" fusestatic="false" />
+  <option timestep="0.005" integrator="implicitfast" iterations="6" ls_iterations="12" cone="pyramidal" />
+  <default>
+    <geom contype="0" conaffinity="0" />
+  </default>
+  <asset>
+    <mesh name="Torso" file="Torso.stl" />
+    <mesh name="HeadYaw" file="HeadYaw.stl" />
+    <mesh name="HeadPitch" file="HeadPitch.stl" />
+    <mesh name="LHipYawPitch" file="LHipYawPitch.stl" />
+    <mesh name="LHipRoll" file="LHipRoll.stl" />
+    <mesh name="LHipPitch" file="LHipPitch.stl" />
+    <mesh name="LKneePitch" file="LKneePitch.stl" />
+    <mesh name="LAnklePitch" file="LAnklePitch.stl" />
+    <mesh name="LAnkleRoll" file="LAnkleRoll.stl" />
+    <mesh name="RHipYawPitch" file="RHipYawPitch.stl" />
+    <mesh name="RHipRoll" file="RHipRoll.stl" />
+    <mesh name="RHipPitch" file="RHipPitch.stl" />
+    <mesh name="RKneePitch" file="RKneePitch.stl" />
+    <mesh name="RAnklePitch" file="RAnklePitch.stl" />
+    <mesh name="RAnkleRoll" file="RAnkleRoll.stl" />
+    <mesh name="LShoulderPitch" file="LShoulderPitch.stl" />
+    <mesh name="LShoulderRoll" file="LShoulderRoll.stl" />
+    <mesh name="LElbowRoll" file="LElbowRoll.stl" />
+    <mesh name="WristYaw" file="WristYaw.stl" />
+    <mesh name="RShoulderPitch" file="RShoulderPitch.stl" />
+    <mesh name="RShoulderRoll" file="RShoulderRoll.stl" />
+    <mesh name="RElbowRoll" file="RElbowRoll.stl" />
+  </asset>
+  <worldbody>
+    <geom name="floor" type="plane" size="20 20 .1" contype="1" conaffinity="2" friction="0.8 .005 .0001" rgba=".6 .7 .6 1" />
+    <light pos="0 0 3" />
+    <body name="base_link" pos="0 0 0.33">
+      <freejoint name="root" />
+      <body name="torso" pos="0 0 0">
+        <inertial pos="-0.00413 0 0.04342" mass="1.04956" fullinertia="0.00308361 0.0028835 0.0015924 1.43116e-05 -3.30211e-05 -2.70793e-05" />
+        <geom type="mesh" mesh="Torso" group="2" mass="0" rgba=".9 .9 .92 1" />
+        <body name="Neck" pos="0 0 0.1265">
+          <joint name="HeadYaw" axis="0 0 1.0" range="-2.08567 2.08567" armature=".004" damping="0" frictionloss=".05" />
+          <inertial pos="-1e-05 0 -0.02742" mass="0.07842" fullinertia="1.60324e-05 1.70394e-05 5.53372e-06 1.57e-09 3.16276e-09 -5.295e-08" />
+          <geom type="mesh" mesh="HeadYaw" group="2" mass="0" rgba=".9 .9 .92 1" />
+          <body name="Head" pos="0 0 0">
+            <joint name="HeadPitch" axis="0 1.0 0" range="-0.671952 0.514872" armature=".004" damping="0" frictionloss=".05" />
+            <inertial pos="-0.00112 0 0.05258" mass="0.60533" fullinertia="0.000957766 0.000816836 0.000984976 8.78814e-06 5.33702e-06 -2.99579e-05" />
+            <geom type="mesh" mesh="HeadPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+            <body name="gaze" pos="0.05871 0 0.06364" />
+          </body>
+        </body>
+        <body name="LPelvis" pos="0 0.05 -0.085">
+          <joint name="LHipYawPitch" axis="0 0.707106 -0.707106" range="-1.14529 0.740718" armature=".008" damping="0" frictionloss=".05" />
+          <inertial pos="-0.00781 -0.01114 0.02661" mass="0.06981" fullinertia="2.3407e-05 4.76355e-05 4.97021e-05 1.07922e-06 -1.76003e-06 2.76058e-06" />
+          <geom type="mesh" mesh="LHipYawPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+          <body name="LHip" pos="0 0 0">
+            <joint name="LHipRoll" axis="1.0 0 0" range="-0.379435 0.79046" armature=".008" damping="0" frictionloss=".05" />
+            <inertial pos="-0.01549 0.00029 -0.00515" mass="0.14053" fullinertia="2.38445e-05 6.08246e-05 5.43691e-05 -6.53605e-07 7.12893e-06 -2.14072e-07" />
+            <geom type="mesh" mesh="LHipRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+            <body name="LThigh" pos="0 0 0">
+              <joint name="LHipPitch" axis="0 1.0 0" range="-1.53589 0.48398" armature=".008" damping="0" frictionloss=".05" />
+              <joint name="LHipFlex" axis="0 1 0" stiffness="300" damping="1" armature=".003" range="-.2 .2" />
+              <inertial pos="0.00138 0.00221 -0.05373" mass="0.38968" fullinertia="0.000509844 0.000465358 0.000301098 2.11296e-06 5.64129e-05 -7.91029e-06" />
+              <geom type="mesh" mesh="LHipPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+              <geom name="LThigh_cap" type="capsule" fromto="0.0007068533 0.001199597 -0.08649974 0.0007068533 0.001199597 -0.01961814" size="0.03397524" contype="4" conaffinity="4" group="3" mass="0" />
+              <body name="LTibia" pos="0 0 -0.1">
+                <joint name="LKneePitch" axis="0 1.0 0" range="-0.0923279 2.11255" armature=".008" damping="0" frictionloss=".05" />
+                <inertial pos="0.00453 0.00225 -0.04936" mass="0.30142" fullinertia="0.000446171 0.000388084 0.000185516 3.70584e-06 -3.09008e-05 6.01953e-06" />
+                <geom type="mesh" mesh="LKneePitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+                <geom name="LTibia_cap" type="capsule" fromto="0.003145011 0.00603535 -0.08882563 0.003145011 0.00603535 -0.02332781" size="0.03303435" contype="4" conaffinity="4" group="3" mass="0" />
+                <body name="LAnklePitch" pos="0 0 -0.1029">
+                  <joint name="LAnklePitch" axis="0 1.0 0" range="-1.18944 0.922581" armature=".008" damping="0" frictionloss=".05" />
+                  <inertial pos="0.00045 0.00029 0.00685" mass="0.13416" fullinertia="3.22034e-05 6.7943e-05 5.48269e-05 -8.83212e-09 4.27549e-06 2.84849e-07" />
+                  <geom type="mesh" mesh="LAnklePitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+                  <body name="l_ankle" pos="0 0 0">
+                    <joint name="LAnkleRoll" axis="1.0 0 0" range="-0.397761 0.768992" armature=".008" damping="0" frictionloss=".05" />
+                    <inertial pos="0.02542 0.0033 -0.03239" mass="0.17184" fullinertia="8.72911e-05 0.000353024 0.000412846 8.71925e-06 -2.10563e-06 3.73459e-07" />
+                    <geom type="mesh" mesh="LAnkleRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+                    <body name="l_flex">
+                      <inertial pos="0 0 -0.0450988" mass=".001" diaginertia="1e-6 1e-6 1e-6" />
+                      <joint name="LSolePitch" axis="0 1 0" stiffness="200" damping="1" armature=".003" range="-.2 .2" />
+                      <joint name="LSoleRoll" axis="1 0 0" stiffness="200" damping="1" armature=".003" range="-.2 .2" />
+                      <geom name="l_foot" type="box" pos="0.02311725 0.006329557 -0.03709879" size="0.07477475 0.04224535 0.008" contype="2" conaffinity="3" group="3" mass="0" friction="0.8 .005 .0001" />
+                    </body>
+                    <body name="l_sole" pos="0 0 -0.04511" />
+                    <site name="LFoot/FSR/FrontRight" pos="0.07025 -0.0231 -0.04511" size=".004" />
+                    <site name="LFoot/FSR/RearRight" pos="-0.02965 -0.0191 -0.04511" size=".004" />
+                    <site name="LFoot/FSR/FrontLeft" pos="0.07025 0.0299 -0.04511" size=".004" />
+                    <site name="LFoot/FSR/RearLeft" pos="-0.03025 0.0299 -0.04511" size=".004" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="RPelvis" pos="0 -0.05 -0.085">
+          <joint name="RHipYawPitch" axis="0 0.707106 0.707106" range="-1.14529 0.740718" armature=".008" damping="0" frictionloss=".05" />
+          <inertial pos="-0.00781 0.01114 0.02661" mass="0.06981" fullinertia="3.18766e-05 5.18361e-05 5.39657e-05 -1.07152e-06 -1.77295e-06 -7.00664e-06" />
+          <geom type="mesh" mesh="RHipYawPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+          <body name="RHip" pos="0 0 0">
+            <joint name="RHipRoll" axis="1.0 0 0" range="-0.79046 0.379435" armature=".008" damping="0" frictionloss=".05" />
+            <inertial pos="-0.01549 -0.00029 -0.00515" mass="0.14053" fullinertia="2.38475e-05 6.0824e-05 5.43727e-05 6.12085e-07 7.10235e-06 2.12392e-07" />
+            <geom type="mesh" mesh="RHipRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+            <body name="RThigh" pos="0 0 0">
+              <joint name="RHipPitch" axis="0 1.0 0" range="-1.53589 0.48398" armature=".008" damping="0" frictionloss=".05" />
+              <joint name="RHipFlex" axis="0 1 0" stiffness="300" damping="1" armature=".003" range="-.2 .2" />
+              <inertial pos="0.00138 -0.00221 -0.05373" mass="0.38968" fullinertia="0.000510607 0.0004665 0.000301333 -2.02799e-06 5.69893e-05 7.09563e-06" />
+              <geom type="mesh" mesh="RHipPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+              <geom name="RThigh_cap" type="capsule" fromto="0.0007068533 -0.001199597 -0.08649974 0.0007068533 -0.001199597 -0.01961814" size="0.03397524" contype="4" conaffinity="4" group="3" mass="0" />
+              <body name="RTibia" pos="0 0 -0.1">
+                <joint name="RKneePitch" axis="0 1.0 0" range="-0.0923279 2.11255" armature=".008" damping="0" frictionloss=".05" />
+                <inertial pos="0.00453 -0.00225 -0.04936" mass="0.30142" fullinertia="0.000446921 0.000387711 0.000183741 -3.96872e-06 -3.94009e-05 -5.00034e-06" />
+                <geom type="mesh" mesh="RKneePitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+                <geom name="RTibia_cap" type="capsule" fromto="0.003145011 -0.00603535 -0.08882563 0.003145011 -0.00603535 -0.02332781" size="0.03303435" contype="4" conaffinity="4" group="3" mass="0" />
+                <body name="RAnklePitch" pos="0 0 -0.1029">
+                  <joint name="RAnklePitch" axis="0 1.0 0" range="-1.1863 0.932006" armature=".008" damping="0" frictionloss=".05" />
+                  <inertial pos="0.00045 -0.00029 0.00685" mass="0.13416" fullinertia="3.22017e-05 6.79885e-05 5.48747e-05 4.68321e-08 4.28821e-06 -2.71089e-07" />
+                  <geom type="mesh" mesh="RAnklePitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+                  <body name="r_ankle" pos="0 0 0">
+                    <joint name="RAnkleRoll" axis="1.0 0 0" range="-0.768992 0.397761" armature=".008" damping="0" frictionloss=".05" />
+                    <inertial pos="0.02542 -0.0033 -0.03239" mass="0.17184" fullinertia="8.71513e-05 0.000352156 0.000412125 -8.53992e-06 -2.35184e-06 -4.81708e-07" />
+                    <geom type="mesh" mesh="RAnkleRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+                    <body name="r_flex">
+                      <inertial pos="0 0 -0.0450988" mass=".001" diaginertia="1e-6 1e-6 1e-6" />
+                      <joint name="RSolePitch" axis="0 1 0" stiffness="200" damping="1" armature=".003" range="-.2 .2" />
+                      <joint name="RSoleRoll" axis="1 0 0" stiffness="200" damping="1" armature=".003" range="-.2 .2" />
+                      <geom name="r_foot" type="box" pos="0.02311725 -0.006329557 -0.03709879" size="0.07477475 0.04224535 0.008" contype="2" conaffinity="3" group="3" mass="0" friction="0.8 .005 .0001" />
+                    </body>
+                    <body name="r_sole" pos="0 0 -0.04511" />
+                    <site name="RFoot/FSR/RearLeft" pos="-0.03025 0.0191 -0.04511" size=".004" />
+                    <site name="RFoot/FSR/RearRight" pos="-0.02965 -0.0299 -0.04511" size=".004" />
+                    <site name="RFoot/FSR/FrontRight" pos="0.07025 -0.0299 -0.04511" size=".004" />
+                    <site name="RFoot/FSR/FrontLeft" pos="0.07025 0.0231 -0.04511" size=".004" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="LShoulder" pos="0 0.098 0.1">
+          <joint name="LShoulderPitch" axis="0 1.0 0" range="-2.08567 2.08567" armature=".004" damping="0" frictionloss=".05" />
+          <inertial pos="-0.00165 -0.02663 0.00014" mass="0.09304" fullinertia="1.83025e-05 1.39005e-05 2.01862e-05 2.06011e-06 1.88776e-09 -3.66592e-07" />
+          <geom type="mesh" mesh="LShoulderPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+          <body name="LBicep" pos="0 0 0">
+            <joint name="LShoulderRoll" axis="0 0 1.0" range="-0.314159 1.32645" armature=".004" damping="0" frictionloss=".05" />
+            <inertial pos="0.02455 0.00563 0.0033" mass="0.15777" fullinertia="8.7181e-05 0.000274712 0.000241812 -2.53381e-05 -1.4213e-05 4.71439e-07" />
+            <geom type="mesh" mesh="LShoulderRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+            <geom name="LBicep_cap" type="capsule" fromto="-0.009893265 0.00430603 0 0.07497364 0.00430603 0" size="0.03151032" contype="4" conaffinity="4" group="3" mass="0" />
+            <body name="LElbow" pos="0.105 0.015 0">
+              <joint name="LElbowYaw" axis="1.0 0 0" range="-2.08567 2.08567" armature=".004" damping="0" frictionloss=".05" />
+              <inertial pos="-0.02744 0 -0.00014" mass="0.06483" fullinertia="5.59588e-06 2.66179e-05 2.76294e-05 4.21e-09 2.92241e-07 -1.84e-09" />
+              <body name="LForeArm" pos="0 0 0">
+                <joint name="LElbowRoll" axis="0 0 1.0" range="-1.54462 -0.0349066" armature=".004" damping="0" frictionloss=".05" />
+                <inertial pos="0.02556 0.00281 0.00076" mass="0.07761" fullinertia="2.46746e-05 3.83837e-05 3.59708e-05 3.23152e-06 1.58221e-06 1.39194e-07" />
+                <geom type="mesh" mesh="LElbowRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+                <geom name="LForeArm_cap" type="capsule" fromto="0.00916467 0.002138406 0.00256665 0.02200172 0.002138406 0.00256665" size="0.01873028" contype="4" conaffinity="4" group="3" mass="0" />
+                <body name="l_wrist" pos="0.05595 0 0">
+                  <inertial pos="0.03434 -0.00088 0.00308" mass="0.18533" fullinertia="6.86477e-05 0.000135756 0.000133228 1.15465e-07 -2.87254e-06 2.67539e-06" />
+                  <geom type="mesh" mesh="WristYaw" group="2" mass="0" rgba=".9 .9 .92 1" />
+                  <geom name="l_wrist_cap" type="capsule" fromto="0.03067069 0.0005343724 -0.0002026698 0.05941834 0.0005343724 -0.0002026698" size="0.02173073" contype="4" conaffinity="4" group="3" mass="0" />
+                  <body name="l_gripper" pos="0.05775 0 -0.01231">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                  </body>
+                  <body name="LFinger21_link" pos="0.06907 -0.01157 -0.00304" quat="0.6722862 0.5641143 0.3081405 -0.3672272">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="LFinger22_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      <body name="LFinger23_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                        <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="LFinger11_link" pos="0.06907 0.01157 -0.00304" quat="0.5641152 0.6722854 0.3672276 -0.30814">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="LFinger12_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      <body name="LFinger13_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                        <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="LThumb1_link" pos="0.04895 0 -0.02638" quat="0.7069078 -0.7069104 0.01672093 0.01672097">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="LThumb2_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="RShoulder" pos="0 -0.098 0.1">
+          <joint name="RShoulderPitch" axis="0 1.0 0" range="-2.08567 2.08567" armature=".004" damping="0" frictionloss=".05" />
+          <inertial pos="-0.00165 0.02663 0.00014" mass="0.09304" fullinertia="1.83025e-05 1.39005e-05 2.01862e-05 -2.06011e-06 1.88776e-09 3.66592e-07" />
+          <geom type="mesh" mesh="RShoulderPitch" group="2" mass="0" rgba=".9 .9 .92 1" />
+          <body name="RBicep" pos="0 0 0">
+            <joint name="RShoulderRoll" axis="0 0 1.0" range="-1.32645 0.314159" armature=".004" damping="0" frictionloss=".05" />
+            <inertial pos="0.02455 -0.00563 0.0033" mass="0.15777" fullinertia="0.000103401 0.00027077 0.000254529 5.48849e-05 -1.32643e-05 9.16707e-06" />
+            <geom type="mesh" mesh="RShoulderRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+            <geom name="RBicep_cap" type="capsule" fromto="-0.009893265 -0.00430603 0 0.07497364 -0.00430603 0" size="0.03151032" contype="4" conaffinity="4" group="3" mass="0" />
+            <body name="RElbow" pos="0.105 -0.015 0">
+              <joint name="RElbowYaw" axis="1.0 0 0" range="-2.08567 2.08567" armature=".004" damping="0" frictionloss=".05" />
+              <inertial pos="-0.02744 0 -0.00014" mass="0.06483" fullinertia="5.59588e-06 2.66179e-05 2.76294e-05 4.21e-09 2.92241e-07 -1.84e-09" />
+              <body name="RForeArm" pos="0 0 0">
+                <joint name="RElbowRoll" axis="0 0 1.0" range="0.0349066 1.54462" armature=".004" damping="0" frictionloss=".05" />
+                <inertial pos="0.02556 -0.00281 0.00076" mass="0.07761" fullinertia="2.47331e-05 3.84719e-05 3.59319e-05 -3.2418e-06 9.06451e-07 -1.38804e-07" />
+                <geom type="mesh" mesh="RElbowRoll" group="2" mass="0" rgba=".9 .9 .92 1" />
+                <geom name="RForeArm_cap" type="capsule" fromto="0.00916467 -0.002138406 0.00256665 0.02200172 -0.002138406 0.00256665" size="0.01873028" contype="4" conaffinity="4" group="3" mass="0" />
+                <body name="r_wrist" pos="0.05595 0 0">
+                  <inertial pos="0.03434 0.00088 0.00308" mass="0.18533" fullinertia="6.86477e-05 0.000135756 0.000133228 1.13165e-05 -2.87254e-06 3.68003e-06" />
+                  <geom type="mesh" mesh="WristYaw" group="2" mass="0" rgba=".9 .9 .92 1" />
+                  <geom name="r_wrist_cap" type="capsule" fromto="0.03067069 0.0005343724 -0.0002026698 0.05941834 0.0005343724 -0.0002026698" size="0.02173073" contype="4" conaffinity="4" group="3" mass="0" />
+                  <body name="r_gripper" pos="0.05775 0 -0.01213">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                  </body>
+                  <body name="RFinger21_link" pos="0.06907 -0.01157 -0.00304" quat="0.6722862 0.5641143 0.3081405 -0.3672272">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="RFinger22_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      <body name="RFinger23_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                        <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="RFinger11_link" pos="0.06907 0.01157 -0.00304" quat="0.5641152 0.6722854 0.3672276 -0.30814">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="RFinger12_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      <body name="RFinger13_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                        <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="RThumb1_link" pos="0.04895 0 -0.02638" quat="0.7069078 -0.7069104 0.01672093 0.01672097">
+                    <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    <body name="RThumb2_link" pos="0.01436 0 0" quat="0.8776068 0 0 -0.4793812">
+                      <inertial pos="0 0 0" mass="2e-06" fullinertia="1e-07 1e-07 1e-07 0 0 0" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <site name="Accelerometer" pos="-0.008 0.00606 0.027" size=".004" />
+        <site name="Gyrometer" pos="-0.008 0.006 0.029" size=".004" />
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="LThigh" body2="LTibia" />
+    <exclude body1="LBicep" body2="LForeArm" />
+    <exclude body1="LBicep" body2="l_wrist" />
+    <exclude body1="LForeArm" body2="l_wrist" />
+    <exclude body1="RThigh" body2="RTibia" />
+    <exclude body1="RBicep" body2="RForeArm" />
+    <exclude body1="RBicep" body2="r_wrist" />
+    <exclude body1="RForeArm" body2="r_wrist" />
+  </contact>
+  <equality>
+    <joint joint1="RHipYawPitch" joint2="LHipYawPitch" polycoef="0 1 0 0 0" solref=".01 1" />
+  </equality>
+  <actuator>
+    <motor name="HipYawPitch" joint="LHipYawPitch" ctrlrange="-13.6884 13.6884" />
+    <motor name="LHipRoll" joint="LHipRoll" ctrlrange="-13.6884 13.6884" />
+    <motor name="LHipPitch" joint="LHipPitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="LKneePitch" joint="LKneePitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="LAnklePitch" joint="LAnklePitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="LAnkleRoll" joint="LAnkleRoll" ctrlrange="-13.6884 13.6884" />
+    <motor name="RHipRoll" joint="RHipRoll" ctrlrange="-13.6884 13.6884" />
+    <motor name="RHipPitch" joint="RHipPitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="RKneePitch" joint="RKneePitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="RAnklePitch" joint="RAnklePitch" ctrlrange="-8.8978 8.8978" />
+    <motor name="RAnkleRoll" joint="RAnkleRoll" ctrlrange="-13.6884 13.6884" />
+    <motor name="LShoulderPitch" joint="LShoulderPitch" ctrlrange="-2.14886 2.14886" />
+    <motor name="LShoulderRoll" joint="LShoulderRoll" ctrlrange="-2.47705 2.47705" />
+    <motor name="LElbowRoll" joint="LElbowRoll" ctrlrange="-2.47705 2.47705" />
+    <motor name="RShoulderPitch" joint="RShoulderPitch" ctrlrange="-2.14886 2.14886" />
+    <motor name="RShoulderRoll" joint="RShoulderRoll" ctrlrange="-2.47705 2.47705" />
+    <motor name="RElbowRoll" joint="RElbowRoll" ctrlrange="-2.47705 2.47705" />
+    <position name="HeadYaw" joint="HeadYaw" kp="12" kv=".3" ctrlrange="-2 2" />
+    <position name="HeadPitch" joint="HeadPitch" kp="12" kv=".3" ctrlrange="-2 2" />
+    <position name="LElbowYaw" joint="LElbowYaw" kp="12" kv=".3" ctrlrange="-2 2" />
+    <position name="RElbowYaw" joint="RElbowYaw" kp="12" kv=".3" ctrlrange="-2 2" />
+  </actuator>
+</mujoco>
