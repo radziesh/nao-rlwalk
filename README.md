@@ -39,7 +39,7 @@ There are three ways to use the project, from the easiest to the most work.
 3. **Train your own policy**, for example fine-tuned to your robot's motors. See **[docs/training.md](docs/training.md)**.
 
 ```bat
-git clone https://github.com/<you>/nao-rlwalk.git
+git clone https://github.com/radziesh/nao-rlwalk.git
 cd nao-rlwalk
 py -3.12 -m venv .venv
 .venv\Scripts\activate
