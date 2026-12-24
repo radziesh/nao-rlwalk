@@ -1,6 +1,8 @@
 # Running on a real NAO
 
 Requirements: **NAO V5 (H25) with NAOqi 2.1.4.13**, on the same network as your PC, with ssh access as user `nao`.
+
+**NAO V4 (H25) with NAOqi 2.1.4.13** should also work, but it has not been tested. Start with extra care (low speeds, a hand near the robot).
 Check the NAOqi version on the robot's web page (Settings).
 
 ## Safety

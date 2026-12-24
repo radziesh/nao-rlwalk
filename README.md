@@ -25,7 +25,7 @@ What the controller does:
 
 | | |
 |---|---|
-| Robot | NAO V5 / H25, NAOqi 2.1.4.13 (also known as NAOqi 2.1, OpenNAO 2.1.4) |
+| Robot | NAO V5 / H25, NAOqi 2.1.4.13 (NAO V4 H25 with the same NAOqi should work, untested) |
 | Policy | MLP 474 → 384 → 192 → 96 → 17 (6 frames of 79 observations), 50 Hz, computed inside the DCM cycle on the Atom Z530 (`RLWalk.selftest` prints the time) |
 | Joints driven | 11 leg joints (`HipYawPitch` is one motor shared by both legs) + 6 arm joints; head, wrists and hands are held |
 | Speeds | forward up to 0.30 m/s (commanded), backward 0.12 m/s, sideways 0.07 m/s, turning 0.6 rad/s |
@@ -94,8 +94,10 @@ The NAOqi Fall Manager stays enabled unless you explicitly disable it.
 
 ## Status and limitations
 
-- Tested extensively in simulation and on one real NAO V5 H25 (NAOqi 2.1.4.13). Other NAO versions (V4, V6) and NAOqi
-  versions are not supported: the module uses the NAOqi 2.1 C++ API and the policy was trained for V5 masses and motors.
+- Tested extensively in simulation and on one real NAO V5 H25 (NAOqi 2.1.4.13).
+- **NAO V4 H25 with NAOqi 2.1.4.13 should also work**, because it has the same software, the same joints and a very similar build, but it **has not been tested**.
+  Start carefully, and expect that fine-tuning on a V4 motor model may be needed.
+- NAO V6 and other NAOqi versions are not supported: the module uses the NAOqi 2.1 C++ API.
 - Pushes: in simulation a standing robot survives about 85 % of 3 Ns pushes and 30 % of 4 Ns pushes from random
   directions, and while walking about 80 % of 2 Ns pushes. In Webots a 2.5 Ns push from behind usually makes the robot fall, because the feet roll onto the toes.
 - Turning while side-stepping at full speed is limited by the module: with a strong Q/E the side speed is reduced, so that
