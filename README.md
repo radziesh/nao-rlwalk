@@ -4,7 +4,10 @@ A walking and balancing controller for the **NAO V5 (H25) humanoid with NAOqi 2.
 learning in MuJoCo and runs **on the robot itself**, as a native NAOqi module that drives the joints through the DCM every
 10 ms. The neural network is plain C and runs on the robot's 1.6 GHz Atom CPU next to all the standard NAOqi services.
 
-![MuJoCo model of the NAO V5](docs/images/model_preview.png)
+[![NAO V5 walking through the Webots obstacle course with real NAOqi 2.1.4 and the RLWalk module](docs/media/demo.gif)](docs/media/demo.mp4)
+
+*The Webots obstacle course (steps, slats, ramp, blocks, slalom) with the real NAOqi 2.1.4 running the RLWalk module,
+steered from the keyboard. The GIF plays at 2× speed. Click it for the full video ([docs/media/demo.mp4](docs/media/demo.mp4)), which was recorded during development.*
 
 What the controller does:
 
