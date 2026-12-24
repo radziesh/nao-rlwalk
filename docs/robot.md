@@ -1,7 +1,7 @@
 # Running on a real NAO
 
 Requirements: **NAO V5 (H25) with NAOqi 2.1.4.13**, on the same network as your PC, with ssh access as user `nao`.
-Check the NAOqi version on the robot's web page (Settings) or in Choregraphe (Connection → robot information).
+Check the NAOqi version on the robot's web page (Settings).
 
 ## Safety
 
