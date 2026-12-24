@@ -3,3 +3,4 @@
 *.so binary
 *.png binary
 *.bat text eol=crlf
+*.crg binary

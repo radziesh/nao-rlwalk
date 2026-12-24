@@ -58,7 +58,7 @@ python tests/test_wsadqe.py build/rlwalk/policy.dll
 | [docs/installation.md](docs/installation.md) | What to install for each use case (Python, GPU, Webots, NAOqi SDKs, compilers) |
 | [docs/architecture.md](docs/architecture.md) | How it works: policy inputs and outputs, standing/walking logic, the module, timing, safety |
 | [docs/robot.md](docs/robot.md) | Installing and running on a real NAO; building the module; the toolchain; module API; logs |
-| [docs/remote-control.md](docs/remote-control.md) | Keyboard on the robot, PC remote (keyboard, joystick, game pad, Pelco-D), phone page, Choregraphe box |
+| [docs/remote-control.md](docs/remote-control.md) | Keyboard on the robot, PC remote (keyboard, joystick, game pad, Pelco-D), phone page, Choregraphe project |
 | [docs/webots.md](docs/webots.md) | Webots worlds, keys, the NAOqi-in-Webots setup, headless tests |
 | [docs/training.md](docs/training.md) | Training environment, domain randomisation, rewards, PPO, fine-tuning, exporting |
 | [docs/testing.md](docs/testing.md) | Every test script and what a good result looks like |
@@ -72,6 +72,7 @@ python tests/test_wsadqe.py build/rlwalk/policy.dll
 nao/            training: MuJoCo model, environment (mujoco-warp), PPO, export to C, motor model and its identification
 robot/          runs on / for the robot: the C policy, module build, toolchain preparation, keyboard, phone page, measurements
 rlwalk/         the NAOqi C++ module RLWalk (state machine, safety, DCM I/O, logging) - the same core.cpp is used by the simulators
+choregraphe/    Choregraphe project: phone remote + Fall Manager off (.crg and unpacked)
 client/         PC remote control (Windows): keyboard, on-screen joystick, game pad, Pelco-D; NAOqi link source
 webots/         world and robot generator, controllers, NAOqi 2.1.4 simulator bridge
 tests/          MuJoCo and Webots tests of the exact C/C++ code that runs on the robot

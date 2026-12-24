@@ -82,7 +82,19 @@ On the phone, on the same Wi-Fi, open `http://<robot>:8090`. In Safari, Share â†
 
 ### As a Choregraphe application
 
-There is nothing to start over ssh. In Choregraphe, create a Python box with inputs `onStart`, `onStop` and output `onStopped`, replace
+**Ready-made project:** `choregraphe/RLWalk Web Phone Controller.crg` (the same project unpacked, for reading or opening
+the `.pml` directly: `choregraphe/RLWalk Web Phone Controller/`). In Choregraphe: *File â†’ Import / Open project*, connect to the robot,
+then press *Play* (or install it on the robot as an application and start it from the robot's web page or with the head buttons).
+While the behaviour runs, the robot serves the phone page `http://<robot>:8090`. The project starts two boxes together:
+
+- **Phone Controller**: the phone page and the UDP sender, exactly `robot/phone_box.py`.
+- **Set Fall Manager (Disable)**: switches the NAOqi Fall Manager off while the behaviour runs and restores the previous state
+  when it stops. Switching it off is required (see [robot.md](robot.md#the-naoqi-fall-manager-switching-it-off-is-required)). It takes effect only
+  once the consent has been given (`python disable_fall_manager.py` on the robot once, then `nao restart`). Without the consent the Fall Manager stays on.
+
+The project requires NAOqi 2.1.4.13 on a NAO H25. The RLWalk module must be installed. The page's START and STAND UP buttons call `RLWalk.start` / `RLWalk.standUp`. STOP sends a stop over UDP.
+
+To build the same thing by hand: there is nothing to start over ssh. In Choregraphe, create a Python box with inputs `onStart`, `onStop` and output `onStopped`, replace
 its script with the whole of `robot/phone_box.py`, and connect it to the behaviour's start. The page is served while the behaviour runs.
 `phone_box.py` is generated from `phone.py` by `python robot/make_phone_box.py`, so regenerate it after editing `phone.py`.
 

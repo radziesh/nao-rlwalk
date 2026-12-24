@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<package version="1.0.0" uuid="rlwalkwebphonecontroller-957bc9">
+ <names>
+  <name lang="en_US">RLWalk Web Phone Controller</name>
+ </names>
+ <supportedLanguages>
+  <language>en_US</language>
+ </supportedLanguages>
+ <descriptionLanguages>
+  <language>en_US</language>
+ </descriptionLanguages>
+ <contents>
+  <behaviorContent path="behavior_1">
+   <nature>interactive</nature>
+   <permissions/>
+  </behaviorContent>
+ </contents>
+ <requirements>
+  <naoqiRequirement maxVersion="2.1.4.13" minVersion="2.1.4.13"/>
+  <robotRequirement model="NAO_H25" minBodyVersion="4.0" minHeadVersion="4.0"/>
+ </requirements>
+</package>
