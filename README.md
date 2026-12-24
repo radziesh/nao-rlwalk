@@ -90,7 +90,8 @@ docs/           documentation
 
 A walking robot can fall and get damaged. Read **[docs/robot.md#safety](docs/robot.md#safety)** before the first run on a
 real NAO. Start on a soft, non-slippery floor, keep a hand near the robot, and remember that **touching the head makes all motors go limp**.
-The NAOqi Fall Manager stays enabled unless you explicitly disable it.
+The NAOqi Fall Manager **must be switched off** with `robot/disable_fall_manager.py`: it reacts too early and often releases the motors
+while the policy could still keep its balance. RLWalk's own fall detection takes over (see [docs/robot.md](docs/robot.md#the-naoqi-fall-manager-switching-it-off-is-required)).
 
 ## Status and limitations
 

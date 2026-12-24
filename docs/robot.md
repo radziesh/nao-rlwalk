@@ -17,8 +17,8 @@ Check the NAOqi version on the robot's web page (Settings).
   make the feet slide. A thick, soft carpet makes the feet catch on each other. Both make falls more likely.
 - **Touching any of the three head buttons makes all motors limp immediately**, and the robot collapses. Use it as the emergency
   stop, preferably with a hand ready to catch the robot.
-- A detected fall also makes all motors limp before the impact. The NAOqi **Fall Manager stays enabled** unless you disable it
-  (see below).
+- A detected fall also makes all motors limp before the impact. The NAOqi **Fall Manager must be switched off** for the policy to work
+  properly (see [below](#the-naoqi-fall-manager-switching-it-off-is-required)). Without it, the robot does not move its arms to protect itself when it falls.
 - `RLWalk.start` first stands the robot up **slowly** through ALMotion. If the robot already stands, the policy takes over after about 1.6 s.
 - Watch the joint temperatures during long sessions (`getState` prints the hottest motor), and let the robot rest when the
   legs get hot.
@@ -30,7 +30,7 @@ You can use the prebuilt module `prebuilt/librlwalk.so`, which contains `models/
 (see [Building the module](#building-the-module)).
 
 ```bash
-scp prebuilt/librlwalk.so robot/keys.py robot/phone.py robot/fall_manager.py nao@<robot>:/home/nao/
+scp prebuilt/librlwalk.so robot/keys.py robot/phone.py robot/fall_manager.py robot/disable_fall_manager.py nao@<robot>:/home/nao/
 ssh nao@<robot>
 ```
 
@@ -50,17 +50,24 @@ qicli call RLWalk.selftest      # network computation time on the robot's CPU
 qicli call RLWalk.dry           # sensors and computation only, no motion: check getState afterwards
 ```
 
+Then switch off the NAOqi Fall Manager. This is **required**, see [below](#the-naoqi-fall-manager-switching-it-off-is-required):
+
+```bash
+python disable_fall_manager.py    # 1st time: saves the consent -> nao restart -> run it again
+```
+
 Nothing moves until `RLWalk.start` is called. To update the module later, copy the new `librlwalk.so` over the old
 one and run `nao restart`. To uninstall it, remove the line from `autoload.ini`.
 
 ## First run
 
-1. Put the robot on the floor, either sitting (crouching) or standing.
-2. On the robot: `python keys.py`, then press **T**. The robot stands up slowly. After a short calibration (1 s, keep it still),
+1. After every `nao restart`, run `python disable_fall_manager.py` on the robot.
+2. Put the robot on the floor, either sitting (crouching) or standing.
+3. On the robot: `python keys.py`, then press **T**. The robot stands up slowly. After a short calibration (1 s, keep it still),
    the policy takes over.
-3. Hold **W** to walk forward. **1–5** select the speed (start with 1 = 20 %). Release the key to stop. See
+4. Hold **W** to walk forward. **1–5** select the speed (start with 1 = 20 %). Release the key to stop. See
    [remote-control.md](remote-control.md) for all controls (PC, game pad, phone).
-4. **X** or space stops the policy. The robot brings its feet together, stands for 2 s, sits down and turns the motors off.
+5. **X** or space stops the policy. The robot brings its feet together, stands for 2 s, sits down and turns the motors off.
 
 If the robot leans or drifts noticeably, check its joint calibration first. The module compensates small sideways leans
 automatically (see `setRollTrim` below).
@@ -92,20 +99,32 @@ At the end of every run, `/home/nao/rlwalk_log.csv` holds the last 5 minutes at 
 look at it with pandas or a spreadsheet. The column `wz` is the turn rate actually used, including the heading hold, and `state` is the
 module state (4 = running, 7 = limp).
 
-## The NAOqi Fall Manager
+## The NAOqi Fall Manager: switching it off is required
 
-NAOqi's Fall Manager releases the motors and moves the arms to protect the robot as soon as the centre of mass leaves the
-support area. That is normal while catching a strong push with a step, so it can end recoveries that would have
-succeeded. It stays **on** by default. To let RLWalk switch it off while the policy runs:
+**Switch the Fall Manager off before using the policy.** NAOqi's Fall Manager releases the motors and moves the arms into a
+protective pose as soon as the centre of mass leaves the support area. It reacts too early: it often fires while the
+policy is still catching a push or a slip with a step and **would have kept its balance**, and then the robot falls for
+real. RLWalk has its own fall detection, which makes all motors limp only when a fall is certain. It is tuned so that it does not cut off
+a recovery (see [architecture.md](architecture.md#fall-detection-any-rule--all-motors-limp-in-the-same-10-ms-cycle)).
 
 ```bash
-python fall_manager.py allow        # on the robot: the same consent as "I understand the risks" on the web page
-nao restart
-qicli call RLWalk.setFallManager false
+python disable_fall_manager.py            # on the robot
 ```
 
-The robot then relies only on RLWalk's own fall detection, which releases the motors but does not move the arms to
-protect the robot. `python fall_manager.py deny` withdraws the consent.
+The script does two things:
+
+1. It gives the consent `ENABLE_DEACTIVATION_OF_FALL_MANAGER` in `~/.config/naoqi/ALMotion.xml`. This is the same as "I understand the
+   risks" on the robot's web page. NAOqi reads it only at start, so the first time the script asks you to run `nao restart` and then run it again.
+2. It calls `RLWalk.setFallManager false`. From the next `RLWalk.start`, RLWalk turns the Fall Manager off while the policy runs and
+   **on again when the policy ends** (stop, limp, or after a fall once the motors have been limp for 1 s). The module
+   forgets this setting when NAOqi restarts, so **run the script after every `nao restart`**, or put it in a start-up script.
+
+`getState` shows whether the Fall Manager is on. If it says "the Fall Manager stays on (no consent)", step 1 has not taken
+effect yet (`nao restart`). To go back to the NAOqi default: `python disable_fall_manager.py --enable`. To withdraw the
+consent as well: `python fall_manager.py deny` and `nao restart`.
+
+Keep in mind that with the Fall Manager off, a falling robot does not put its arms out. RLWalk releases the motors, so the
+robot collapses softly instead of hitting the floor while stiff, but use a soft floor while you get to know the robot.
 
 ## Building the module
 

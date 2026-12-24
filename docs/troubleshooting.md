@@ -11,7 +11,7 @@
 | Walking W is not straight | Increase the heading hold (`setHeading 3`) or check the foot load balance in the log. Also try a different floor: very slippery floors make the feet slide. |
 | Feet catch on each other on carpet | Thick, soft carpets are the hardest case. Use a lower speed or a harder floor. |
 | It stands stiff and does not react to a light push | Expected only with older module builds. The current one hands control back to the policy from 0.25 rad/s or 5.7° of tilt. |
-| The Fall Manager releases the motors during a recovery step | That is NAOqi's own protection (see [robot.md](robot.md#the-naoqi-fall-manager)). |
+| The motors go limp during a recovery step / the arms go into the protective pose | The NAOqi Fall Manager is still on. Run `python disable_fall_manager.py` (after every `nao restart`), see [robot.md](robot.md#the-naoqi-fall-manager-switching-it-off-is-required). |
 | Phone page does not load | `phone.py` is not running (`ps | grep phone`), or the phone is on another network. The port is 8090. |
 | Joystick does nothing | UDP 17005 is blocked, or another sender was first (the module listens to the first IP address that sends). Restart the module with `nao restart`. |
 

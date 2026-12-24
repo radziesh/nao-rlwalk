@@ -98,8 +98,8 @@ shared with the Webots controller and the tests.
 3. Lean above 35° for 0.25 s, or above 25° for 1 s.
 
 In 768 simulated pushes, no robot that saved itself tilted by more than 24°, so the detection does not cut off a
-recovery (`tests/test_fall_margin.py`). NAOqi's own Fall Manager stays enabled on the robot by default (see
-[robot.md](robot.md#the-naoqi-fall-manager)).
+recovery (`tests/test_fall_margin.py`). NAOqi's own Fall Manager reacts much earlier and would end many
+recoveries, so it has to be switched off (see [robot.md](robot.md#the-naoqi-fall-manager-switching-it-off-is-required)).
 
 ### Log
 
